@@ -1,6 +1,5 @@
 package com.stada.study;
 
-import android.icu.util.PersianCalendar;
 import android.icu.util.ULocale;
 
 import java.text.ParseException;
@@ -64,11 +63,12 @@ public final class PersianDates {
 
     public static String jalali(String iso) {
         Date date = parseIso(iso);
-        PersianCalendar cal = new PersianCalendar(TEHRAN, ULocale.forLocale(new Locale("fa", "IR")));
+        android.icu.util.TimeZone iran = android.icu.util.TimeZone.getTimeZone("Asia/Tehran");
+        android.icu.util.Calendar cal = android.icu.util.Calendar.getInstance(iran, new ULocale("fa_IR@calendar=persian"));
         cal.setTime(date);
-        int year = cal.get(Calendar.YEAR);
-        int month = cal.get(Calendar.MONTH) + 1;
-        int day = cal.get(Calendar.DAY_OF_MONTH);
+        int year = cal.get(android.icu.util.Calendar.YEAR);
+        int month = cal.get(android.icu.util.Calendar.MONTH) + 1;
+        int day = cal.get(android.icu.util.Calendar.DAY_OF_MONTH);
         return toFa(String.format(Locale.US, "%04d/%02d/%02d", year, month, day));
     }
 
