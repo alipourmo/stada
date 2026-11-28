@@ -26,3 +26,4 @@ next-env.d.ts
 /android-app/local.properties
 /android-app/**/build/
 /stada-android.apk
+/stada-android-source.zip
