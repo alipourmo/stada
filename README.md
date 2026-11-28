@@ -42,3 +42,9 @@ npm run dev
 | `SUPABASE_SERVICE_ROLE_KEY` | کلید Service Role سرور Supabase |
 | `AUTH_SECRET` | کلید امضای توکن احراز هویت (`HS256`) |
 | `EXAM_DATE` | تاریخ پیش‌فرض آزمون هدف (`YYYY-MM-DD`) |
+
+## نسخهٔ بومی اندروید
+
+پروژهٔ Android مستقل در [`android-app/`](android-app/) قرار دارد. این برنامه با Java و Android SDK ساخته شده و **هیچ وابستگی اجرایی شخص‌ثالثی ندارد**؛ امکانات ثبت مطالعه، برنامه‌ریزی، پومودورو و گزارش‌ها به‌صورت آفلاین با SQLite کار می‌کنند. ورود به حساب stada برای همگام‌سازی ابری و کلاس رقابتی اختیاری است.
+
+راهنمای ساخت APK و فهرست امکانات در [`android-app/README.md`](android-app/README.md) آمده است. فایل APK پس از اجرای workflow با نام `stada-android-apk` در GitHub Actions قابل دریافت خواهد بود.

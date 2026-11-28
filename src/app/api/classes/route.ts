@@ -2,9 +2,30 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import {
   createClassForUser,
+  getClassLeaderboard,
   joinClassByCode,
   leaveCurrentClass,
 } from "@/lib/db";
+
+/** Native-client class snapshot. Existing browser clients continue to use POST. */
+export async function GET() {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "غیرمجاز" }, { status: 401 });
+    if (!user.class_code) {
+      return NextResponse.json({ classInfo: null, members: [], currentUserId: user.id });
+    }
+    const result = await getClassLeaderboard(user.class_code);
+    return NextResponse.json({
+      classInfo: result.classInfo,
+      members: result.members,
+      currentUserId: user.id,
+    });
+  } catch (err) {
+    console.error("Get class error:", err);
+    return NextResponse.json({ error: "خطا در دریافت اطلاعات کلاس" }, { status: 500 });
+  }
+}
 
 export async function POST(req: Request) {
   try {

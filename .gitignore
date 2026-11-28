@@ -20,3 +20,9 @@
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# Native Android build output and local SDK settings
+/android-app/.gradle/
+/android-app/local.properties
+/android-app/**/build/
+/stada-android.apk

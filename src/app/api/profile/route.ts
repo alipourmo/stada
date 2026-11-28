@@ -2,6 +2,29 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { updateUserProfile } from "@/lib/db";
 
+export async function GET() {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return NextResponse.json({ error: "غیرمجاز" }, { status: 401 });
+    return NextResponse.json({
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        study_field: user.study_field,
+        class_code: user.class_code,
+        streak: user.streak,
+        last_study_date: user.last_study_date,
+        target_exam_date: user.target_exam_date,
+        target_hours: user.target_hours,
+      },
+    });
+  } catch (err) {
+    console.error("Get profile error:", err);
+    return NextResponse.json({ error: "خطا در دریافت پروفایل" }, { status: 500 });
+  }
+}
+
 export async function PATCH(req: Request) {
   try {
     const user = await getCurrentUser();
