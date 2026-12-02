@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - arena/e0be0859-stada
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v5
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android platform
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build standalone debug APK
+        working-directory: android-app
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle --no-daemon --stacktrace assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+
+      - name: Publish Gradle failure details
+        if: failure()
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/gradle-build.log" ]]; then
+            echo '### Android build log (last 120 lines)' >> "$GITHUB_STEP_SUMMARY"
+            tail -n 120 "$RUNNER_TEMP/gradle-build.log" >> "$GITHUB_STEP_SUMMARY"
+            echo '::group::Gradle failure details'
+            tail -n 120 "$RUNNER_TEMP/gradle-build.log"
+            echo '::endgroup::'
+            error_line="$(grep -E '(error:|FAILURE:|Could not |Execution failed|BUILD FAILED)' "$RUNNER_TEMP/gradle-build.log" | tail -n 1 | tr -d '\r')"
+            if [[ -n "$error_line" ]]; then echo "::error title=Gradle build::$error_line"; fi
+          fi
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: stada-android-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish direct-install APK preview
+        if: startsWith(github.event.head_commit.message, 'release(android):')
+        working-directory: android-app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk stada-android.apk
+          gh release create stada-android-v1.0.0-preview.1 stada-android.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "stada Android v1.0.0 (preview)" --notes "Direct-install debug APK. Minimum Android version: 8.0 (API 26). This preview is signed with the Android debug key." --prerelease
